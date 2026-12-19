@@ -8,7 +8,8 @@
 |---|---|
 | 域名 NS | 已在 Cloudflare（`amber` / `khalid.ns.cloudflare.com`） |
 | `www` 记录 | `CNAME ba10e5d38f772fe3.vercel-dns-017.com`（仅 DNS，返回头 `Server: Vercel`） |
-| 根域 `@` 记录 | `A 216.198.79.1`、`A 64.29.17.1`（Vercel） |
+| 根域 `@` 记录 | `CNAME ba10e5d38f772fe3.vercel-dns-017.com`（仅 DNS，Cloudflare 做 CNAME 拉平，解析出来是 `216.198.79.1`、`64.29.17.1`） |
+| 其他记录 | `TXT @ google-site-verification=…`（Search Console 验证，**不要动**） |
 | `https://geradordecpf.app/?lang=en` | `308` 跳到 `https://www.geradordecpf.app/?lang=en`（保留路径和参数） |
 | `http://www…/?lang=en` | `308` 跳到 `https://www.geradordecpf.app/?lang=en` |
 | `/abc123` | `404`，返回 `404.html`（会再用 JS 跳回首页） |
@@ -32,7 +33,7 @@
 
 ## 第一阶段：复制部署，不动域名
 
-1. Cloudflare 后台 → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，选 `caihaoyi01-create/gerador-de-cpf-`。
+1. Cloudflare 后台 → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，选 `caihaoyi01-create/gerador-de-cpf-`。（已完成：项目名 `geradordecpf`，地址 `https://geradordecpf-i52.pages.dev`）
 2. 构建设置：
    - Production branch：`main`
    - Framework preset：`None`
@@ -79,7 +80,7 @@ bash ops/check-site.sh https://<项目名>.pages.dev
 
 ### 3.2 根域跳转到 www（保持方向：根域 → www）
 
-1. DNS：把根域的两条 Vercel `A` 记录（`216.198.79.1`、`64.29.17.1`）替换成一条**代理（橙色云）**记录：`A @ 192.0.2.1`。这个 IP 只是占位，流量会被下一步的规则拦截跳走。
+1. DNS：把根域那条指向 Vercel 的 `CNAME` 替换成一条**代理（橙色云）**记录：`A @ 192.0.2.1`。这个 IP 只是占位，流量会被下一步的规则拦截跳走。
 2. **Rules** → **Redirect Rules** → **Create rule**，选 **Wildcard pattern**：
    - Request URL：`http*://geradordecpf.app/*`
    - Target URL：`https://www.geradordecpf.app/${2}`
@@ -137,7 +138,7 @@ PAGES_DEV=<项目名>.pages.dev bash ops/check-site.sh https://www.geradordecpf.
 
 1. Pages 项目 → Custom domains → 移除 `www.geradordecpf.app`
 2. 把 `www` 改回 `CNAME ba10e5d38f772fe3.vercel-dns-017.com`，**仅 DNS（灰色云）**
-3. 删掉根域的 `A 192.0.2.1`，恢复 `A 216.198.79.1` 和 `A 64.29.17.1`（灰色云）
+3. 删掉根域的 `A 192.0.2.1`，恢复 `CNAME @ ba10e5d38f772fe3.vercel-dns-017.com`（灰色云）
 4. 关掉第 3.2 步的 Redirect Rule（Vercel 自己会做根域 → www 的 308）
 
 Vercel 项目和它的域名绑定都没删，DNS 一改回去就恢复。观察稳定 2～4 周后，再考虑在 Vercel 里移除域名。
