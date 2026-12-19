@@ -1,0 +1,8 @@
+# Cloudflare Pages response headers.
+# Keep *.pages.dev copies (production alias + preview deployments) out of search indexes.
+# The custom domain www.geradordecpf.app does not match these rules.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
