@@ -116,6 +116,10 @@ bash ops/check-site.sh https://www.geradordecpf.app --prod
 
 ## 第四阶段：pages.dev 永久跳转到正式域名
 
+> **2026-12-19 已完成**（通过 API）：批量重定向列表 `geradordecpf_pages_dev`（`c4043d3b…`），规则写在帐户级 `http_request_redirect` 阶段（`aea1fec4…`）。
+> `geradordecpf-i52.pages.dev/*` 301 跳到 `https://www.geradordecpf.app/*`，保留路径和查询参数；预览部署（`<hash>.geradordecpf-i52.pages.dev`）不跳转，仍返回 noindex。
+> 回滚：在 Rules → Bulk Redirects 里停用这条规则。
+
 正式域名稳定 1～2 天后再做：
 
 1. **Bulk Redirects** → 新建 **Bulk Redirect List**，加一条：
