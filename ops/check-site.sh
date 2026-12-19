@@ -18,9 +18,9 @@ ok()   { printf '  \033[32mOK\033[0m   %s\n' "$1"; }
 bad()  { printf '  \033[31mFAIL\033[0m %s\n' "$1"; fail=1; }
 note() { printf '  \033[33mNOTE\033[0m %s\n' "$1"; }
 
-status()   { curl -s -o /dev/null -w '%{http_code}' "$1"; }
-header()   { curl -sI "$1" | tr -d '\r' | grep -i "^$2:" | head -1 | cut -d' ' -f2-; }
-body()     { curl -s "$1" | tr -d '\r'; }
+status()   { curl -s -m 30 --retry 2 -o /dev/null -w '%{http_code}' "$1"; }
+header()   { curl -sI -m 30 --retry 2 "$1" | tr -d '\r' | grep -i "^$2:" | head -1 | cut -d' ' -f2-; }
+body()     { curl -s -m 30 --retry 2 "$1" | tr -d '\r'; }
 
 expect_status() { # url expected label
   local got; got=$(status "$1")
@@ -90,10 +90,10 @@ if [ "$MODE" = "--prod" ]; then
   check_redirect "https://$DOMAIN/?lang=pt"       "https://www.$DOMAIN/?lang=pt"
   check_final() { # from expected-final-url : follows the chain, every hop must be permanent
     local out final hops codes
-    out=$(curl -sIL "$1" | tr -d '\r')
+    out=$(curl -sIL -m 30 --retry 2 "$1" | tr -d '\r')
     codes=$(grep -E '^HTTP/' <<<"$out" | awk '{print $2}' | tr '\n' ' ')
-    final=$(curl -sL -o /dev/null -w '%{url_effective}' "$1")
-    hops=$(curl -sL -o /dev/null -w '%{num_redirects}' "$1")
+    final=$(curl -sL -m 30 --retry 2 -o /dev/null -w '%{url_effective}' "$1")
+    hops=$(curl -sL -m 30 --retry 2 -o /dev/null -w '%{num_redirects}' "$1")
     if [ "$final" = "$2" ] && ! grep -qE '\b30[27]\b' <<<"$codes"; then ok "$1 -> $final ($hops hop(s): $codes)"
     else bad "$1 -> $final (codes: $codes, expected permanent redirects to $2)"; fi
   }

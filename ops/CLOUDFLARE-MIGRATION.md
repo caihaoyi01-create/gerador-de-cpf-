@@ -70,6 +70,14 @@ bash ops/check-site.sh https://<项目名>.pages.dev
 
 ## 第三阶段：切换正式域名
 
+> **2026-12-19 已完成**（通过 API）：
+> - Redirect Rule `ec9f1799…`：表达式 `(http.host eq "geradordecpf.app")`，308 跳到 `concat("https://www.geradordecpf.app", http.request.uri.path)`，保留查询参数（效果和下面的通配符写法相同）
+> - Pages 自定义域名 `www.geradordecpf.app`：active
+> - `www`：`CNAME geradordecpf-i52.pages.dev`（代理）
+> - 根域：`A 192.0.2.1`（代理，占位）
+> - 切换前的 DNS 备份：`%USERPROFILE%\.config\cloudflare\geradordecpf-dns-backup-20261219.json`
+> - 注意：绑定域名后证书签发大约需要 3 分钟，期间 www 会返回 522。下次再做类似迁移时，应先绑定域名、等它变成 active，再改 DNS 记录。
+
 挑访问量低的时段（巴西夜间）操作。
 
 ### 3.1 把 www 绑到 Pages
