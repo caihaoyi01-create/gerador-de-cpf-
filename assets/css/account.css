@@ -1,0 +1,61 @@
+/* Gerador de CPF — account entry (header) and saved settings panel.
+   Loaded by assets/js/account.js only when the account feature is on.
+   Every selector is prefixed cpfa- / cpfp- so the page's own styles are untouched. */
+
+/* ── header entry ───────────────────────────────────────────────────────── */
+.cpfa{display:flex;align-items:center;gap:4px;min-width:72px;min-height:36px;justify-content:flex-end;flex:none}
+.cpfa-signin{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--line,#e7e7ea);border-radius:999px;background:#fff;color:#334155;font-size:13px;font-weight:800;white-space:nowrap}
+.cpfa-signin:hover{border-color:#a7d9c8;color:var(--green-dark,#047857)}
+.cpfa-retry{width:30px;height:30px;border:1px solid var(--line,#e7e7ea);border-radius:999px;background:#fff;color:#64748b;font-size:14px;line-height:1}
+.cpfa-retry:hover{color:var(--green-dark,#047857)}
+.cpfa-wrap{position:relative}
+.cpfa-btn{display:inline-flex;align-items:center;gap:8px;max-width:190px;min-height:36px;padding:3px 12px 3px 3px;border:1px solid var(--line,#e7e7ea);border-radius:999px;background:#fff;color:#334155;font-size:13px;font-weight:800}
+.cpfa-btn:hover,.cpfa-btn[aria-expanded="true"]{border-color:#a7d9c8}
+.cpfa-avatar{width:28px;height:28px;border-radius:999px;flex:none;object-fit:cover}
+.cpfa-initial{display:grid;place-items:center;background:var(--green-pale,#ecfdf5);color:var(--green-dark,#047857);font-size:13px;font-weight:900}
+.cpfa-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpfa-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:210px;padding:6px;border:1px solid var(--line,#e7e7ea);border-radius:12px;background:#fff;box-shadow:var(--shadow,0 18px 55px rgba(15,20,25,.09))}
+.cpfa-menu[hidden]{display:none}
+.cpfa-item{display:block;padding:9px 10px;border-radius:8px;color:#334155;font-size:14px;font-weight:700}
+.cpfa-item:hover,.cpfa-item:focus{background:var(--green-pale,#ecfdf5);color:var(--green-dark,#047857);outline:none}
+.cpfa-item:focus-visible,.cpfa-btn:focus-visible,.cpfa-signin:focus-visible,.cpfa-retry:focus-visible{outline:2px solid var(--green,#10b981);outline-offset:2px}
+
+@media(max-width:720px){
+  .cpfa{min-width:0}
+  .cpfa-name{display:none}
+  .cpfa-btn{padding:3px}
+  .cpfa-signin{padding:0 12px}
+}
+
+/* ── saved settings (under the format row) ──────────────────────────────── */
+.cpfp{margin:-8px 0 18px}
+.cpfp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cpfp-label{margin-right:auto;color:var(--muted,#64748b);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.cpfp .ghost:disabled{opacity:.55;cursor:default}
+.cpfp-panel{margin-top:10px;padding:14px;border:1px solid var(--line,#e7e7ea);border-radius:12px;background:var(--canvas,#f8fafb)}
+.cpfp-panel[hidden]{display:none}
+.cpfp-title{margin:0 0 8px;font-size:15px;font-weight:800;outline:none}
+.cpfp-text,.cpfp-note,.cpfp-warn,.cpfp-current{margin:0 0 10px;font-size:13px;line-height:1.5;color:#475569}
+.cpfp-current{padding:8px 10px;border-radius:8px;background:#fff;border:1px dashed #cfe7dd;color:#0f1419;font-weight:700}
+.cpfp-warn{color:#92400e}
+.cpfp-note{margin:10px 0 8px;font-size:12px;color:var(--muted,#64748b)}
+.cpfp-slots{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cpfp-slot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line,#e7e7ea);border-radius:10px;background:#fff}
+.cpfp-slot-head{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13px}
+.cpfp-sum{color:#64748b;font-size:12px;overflow-wrap:anywhere}
+.cpfp-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cpfp-q{font-size:12px;font-weight:700;color:#334155}
+.cpfp-primary{border-color:#a7d9c8;color:var(--green-dark,#047857)}
+.cpfp-danger{border-color:#fecaca;color:#b91c1c}
+.cpfp-danger:hover{border-color:#ef4444;color:#991b1b}
+.cpfp-go{margin:4px 0 0}
+.cpfp-close{margin-top:2px}
+.cpfp-status{margin:8px 0 0;min-height:0;font-size:13px;font-weight:700;color:var(--green-dark,#047857)}
+.cpfp-status:empty{display:none}
+
+@media(max-width:720px){
+  .cpfp{margin-top:0}
+  .cpfp-label{width:100%}
+  .cpfp-slot{flex-direction:column;align-items:stretch}
+  .cpfp-actions{justify-content:flex-start}
+}

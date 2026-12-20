@@ -162,7 +162,12 @@
     $('#export-toggle').addEventListener('click',()=>{const menu=$('#export-menu'),open=menu.classList.toggle('hidden');$('#export-toggle').setAttribute('aria-expanded',String(!open))});$$('[data-export]').forEach(b=>b.addEventListener('click',()=>exportFile(b.dataset.export)));document.addEventListener('click',e=>{if(!e.target.closest('.export'))$('#export-menu').classList.add('hidden')});
     $('#validator').addEventListener('input',e=>{e.target.value=maskCPF(e.target.value);validateInput()});$$('.faq-q').forEach(b=>b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')==='true';$$('.faq-q').forEach(q=>q.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded',String(!open))}));document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();setTab('generate');generate()}});
     let initial='pt';try{initial=new URLSearchParams(location.search).get('lang')||localStorage.getItem('cpf-lang')||'pt'}catch(e){}setLanguage(initial);generate();
+    // Account bridge adapter (assets/js/presets.js): read/apply only the four saved settings; applying runs generate() once.
+    window.CPFTool=Object.freeze({getSettings:()=>({mode,region:/^[0-9]$/.test($('#uf').value)?$('#uf').value:null,quantity:normalizeQty(false),punctuation:$('#punctuation').checked}),applySettings(s){if(!s||!['valid','invalid','mixed'].includes(s.mode)||!(s.region===null||/^[0-9]$/.test(s.region))||!Number.isInteger(s.quantity)||s.quantity<1||s.quantity>100)return false;mode=s.mode;$$('[data-mode]').forEach(x=>x.classList.toggle('active',x.dataset.mode===mode));$('#uf').value=s.region===null?'':s.region;$('#qty').value=s.quantity;$('#punctuation').checked=s.punctuation===true;generate();return true}});
   })();
   </script>
+  <script src="/assets/js/account-config.js" defer></script>
+  <script src="/assets/js/account.js" defer></script>
+  <script src="/assets/js/presets.js" defer></script>
 </body>
 </html>
