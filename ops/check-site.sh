@@ -65,6 +65,7 @@ for needle in \
   'hreflang="en" href="https://www.geradordecpf.app/?lang=en"' \
   'hreflang="x-default" href="https://www.geradordecpf.app/"' \
   'name="description"' '<h1' 'G-XZXGMQDTT9' 'AW-18395820864' \
+  'www.clarity.ms/tag/' '"zz4sxe2sqm"' 'id="tool" aria-label="Ferramenta CPF" data-clarity-mask="true"' \
   'application/ld+json' "URLSearchParams(location.search).get('lang')"; do
   grep -qF -- "$needle" <<<"$html" && ok "has: ${needle:0:70}" || bad "missing: $needle"
 done
