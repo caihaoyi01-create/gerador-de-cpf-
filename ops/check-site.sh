@@ -59,7 +59,7 @@ a=$(body "$REF/abc123" | md5sum | cut -d' ' -f1); b=$(body "$BASE/abc123" | md5s
 echo "== SEO tags in /"
 html=$(body "$BASE/?lang=en")
 for needle in \
-  '<title>Gerador de CPF grátis — CPF válido para testes</title>' \
+  '<title>Gerador de CPF Válido para Testes — Com/Sem Pontos, Lote e Grátis</title>' \
   'rel="canonical" href="https://www.geradordecpf.app/"' \
   'hreflang="pt-BR" href="https://www.geradordecpf.app/?lang=pt"' \
   'hreflang="en" href="https://www.geradordecpf.app/?lang=en"' \

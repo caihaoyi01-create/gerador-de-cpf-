@@ -96,6 +96,8 @@ test("Stage 0 telemetry fires enumerated events and leaks zero CPF digits", asyn
     tool: new FakeEl("tool"),
     "panel-generate": new FakeEl("panel-generate"),
     "panel-validate": new FakeEl("panel-validate"),
+    "pro-probe": new FakeEl("pro-probe"),
+    "pro-probe-cta": new FakeEl("pro-probe-cta"),
   };
   ids.qty.value = "5";
   ids.punctuation.checked = true;
@@ -129,6 +131,7 @@ test("Stage 0 telemetry fires enumerated events and leaks zero CPF digits", asyn
 
   const events = [];
   const window = {
+    addEventListener() {},
     gtag(cmd, name, params) {
       if (cmd === "event") {
         events.push({ name, params: JSON.parse(JSON.stringify(params || {})) });
@@ -156,8 +159,24 @@ test("Stage 0 telemetry fires enumerated events and leaks zero CPF digits", asyn
 
   vm.runInContext(script, ctx);
 
-  // 1. Page boot must NOT fire user actions.
+  // 1. Page boot must NOT fire user actions; EN title must stay untouched; Pro link synced.
   assert.equal(events.length, 0, "initial boot must emit 0 events");
+  assert.equal(
+    document.title,
+    "Free CPF Generator — valid Brazilian CPFs for testing",
+    "EN title must remain untouched to protect #2 US ranking",
+  );
+  assert.equal(
+    html.includes(
+      "<title>Gerador de CPF Válido para Testes — Com/Sem Pontos, Lote e Grátis</title>",
+    ),
+    true,
+    "PT static title must include stage 1 CTR hooks",
+  );
+  assert.equal(
+    ids["pro-probe-cta"].href,
+    "https://app.geradordecpf.app/pro?lang=en&src=tool_bar",
+  );
 
   // 2. Explicit generate click
   await ids.generate.fire("click");
@@ -188,12 +207,21 @@ test("Stage 0 telemetry fires enumerated events and leaks zero CPF digits", asyn
     params: { lang: "en", format: "csv", qty_bucket: "2-10" },
   });
 
-  // 5. Batch limit hit (>100)
+  // 5. Batch limit hit (>100) upgrades Pro probe link source and fires event
   ids.qty.value = "250";
   await ids.qty.fire("change");
   assert.deepEqual(events.at(-1), {
     name: "batch_limit_hit",
     params: { lang: "en" },
+  });
+  assert.equal(
+    ids["pro-probe-cta"].href,
+    "https://app.geradordecpf.app/pro?lang=en&src=batch_limit",
+  );
+  await ids["pro-probe-cta"].fire("click");
+  assert.deepEqual(events.at(-1), {
+    name: "pro_cta_click",
+    params: { lang: "en", source: "batch_limit" },
   });
 
   // 6. Validate 11 digits (only fires once per completed entry, no CPF digits leaked)
@@ -209,12 +237,16 @@ test("Stage 0 telemetry fires enumerated events and leaks zero CPF digits", asyn
   await ids.validator.fire("input");
   assert.equal(events.length, countBefore);
 
-  // 7. Manual language switch
+  // 7. Manual language switch also updates Pro link to /pt/pro
   await langPt.fire("click");
   assert.deepEqual(events.at(-1), {
     name: "lang_switch",
     params: { to_lang: "pt" },
   });
+  assert.equal(
+    ids["pro-probe-cta"].href,
+    "https://app.geradordecpf.app/pt/pro?lang=pt&src=batch_limit",
+  );
 
   // 8. CPFTool.applySettings must NOT double-fire cpf_generate
   const beforeApply = events.length;
