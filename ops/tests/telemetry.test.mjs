@@ -98,6 +98,7 @@ test("Stage 0 telemetry fires enumerated events and leaks zero CPF digits", asyn
     "panel-validate": new FakeEl("panel-validate"),
     "pro-probe": new FakeEl("pro-probe"),
     "pro-probe-cta": new FakeEl("pro-probe-cta"),
+    "pro-nav-cta": new FakeEl("pro-nav-cta"),
   };
   ids.qty.value = "5";
   ids.punctuation.checked = true;
@@ -221,7 +222,14 @@ test("Stage 0 telemetry fires enumerated events and leaks zero CPF digits", asyn
   await ids["pro-probe-cta"].fire("click");
   assert.deepEqual(events.at(-1), {
     name: "pro_cta_click",
-    params: { lang: "en", source: "batch_limit" },
+    params: { lang: "en", source: "batch_limit", placement: "bar" },
+  });
+  // The header entry follows the same link and says where the click came from.
+  assert.equal(ids["pro-nav-cta"].href, ids["pro-probe-cta"].href);
+  await ids["pro-nav-cta"].fire("click");
+  assert.deepEqual(events.at(-1), {
+    name: "pro_cta_click",
+    params: { lang: "en", source: "batch_limit", placement: "header" },
   });
 
   // 6. Validate 11 digits (only fires once per completed entry, no CPF digits leaked)
